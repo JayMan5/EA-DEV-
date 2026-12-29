@@ -170,8 +170,15 @@ chosen statistical bar.
 - [x] Initialized git `main` and committed the baseline (code unchanged).
 - [x] Updated `AGENT.md`, `README.md`, `APPENDIX.md`, `PROGRESS.md` with the
   approvals and automation rules.
-- [ ] Add GitHub remote (private repo), push, configure Actions secrets, and
-  run the first demo `--execute` verification.
+- [x] First demo `--execute` run (2026-12-29 21:38 UTC, late execution explicitly
+  approved once by user): preflight passed (`maker=taker=0.001`, USDT=50,000,
+  BTC=1.0, open orders=0); dry-run and execution status `processed` / `hold`
+  (`signal=0`, close 49019.3 < SMA 55094.4, latest closed candle 2026-12-28,
+  execution date 2026-12-29, `late_minutes=1298.08`); no order placed because
+  strategy is flat; `paper_state/` created with `live_ready=false`,
+  `pending_intent=null`. Actual order acceptance still unobserved until a signal
+  fires.
+- [ ] Add GitHub remote (private repo), push, and configure Actions secrets.
 - [ ] Pre-register Phase 3 candidate hypotheses (BTC+ETH trend, vol-targeted
   sizing, exits) in the research log before testing; count every trial.
 
@@ -258,8 +265,8 @@ Current test result: **38 passed**.
 
 | Item | Owner | Impact |
 |---|---|---|
-| Confirm actual Bybit spot fee tier (maker/taker) | User | Baseline 10 bps / stress 15 bps stay assumptions until recorded; demo taker fee >15 bps fails closed |
-| First user-side demo `--execute` verification: fee response, wallet parse, order acceptance, rounded qty/price, execution/fee fields | User | Required before trusting forward paper evidence |
+| Confirm actual Bybit spot fee tier (maker/taker) | Done (demo) | Demo account returned maker=0.001 / taker=0.001 on 2026-12-29; live account-specific tier remains unverified (live trading not enabled) |
+| First user-side demo `--execute` verification | Done (2026-12-29) | Auth, fee (10/10 bps), wallet parse, open-order check, and hold step verified; actual order acceptance/fill/qty rounding remains to be observed when signal fires |
 | Confirm account-level demo order clears `minOrderAmt` at intended capital ($100) | User | $50 fails at default sizing; $100 clears |
 | Statistical confidence below 0.975; MinTRL ~3,980 observations | Project | Baseline should not be treated as proven |
 | Only ~5.5 years of Bybit history, one broad crypto cycle | Project | Regime risk remains untested |
@@ -306,4 +313,4 @@ Current test result: **38 passed**.
 | 2026-12-23 | Ran pre-paper public checks: re-fetched `BTCUSDT` filters via `api.bytick.com` (unchanged), recorded Bybit docs for demo API and authenticated fee-rate endpoint, documented sandbox reachability gaps, expanded Phase 0 checklist, added checklist test, and regenerated reports at 2026-12-23T00:45:07+00:00 UTC. Account-level checks remain pending user. |
 | 2026-12-23 | User confirmed Bybit access from Nigeria, Demo Trading access, conditional paper-only verdict, key policy, and tax/regulatory responsibility; actual fee tier remains unverified. Implemented Phase 2 paper-only engine (`paper.py`, `bybit_demo.py`), CLI `paper-step`/`paper-status`, mocked tests, `pybit>=5.18` dependency, and updated docs/checklist. First real demo execution/verification remains pending user. |
 | 2026-12-23 | Reviewed external build spec `bybit-trading-bot-spec(1).md`; added `STOP` kill-switch handling and no-blind-resubmit guard for ambiguous submit timeouts, recorded Non-VIP 10/10 bps fee context, updated docs/checklist, and regenerated reports. Automated tests: 38 passed. |
-| 2026-12-29 | User approved BTC+ETH spot research, vol-targeted sizing (≤20% per asset / ≤30% total), and GitHub Actions daily paper automation. Rebuilt env, 38 tests passed, baseline reproduced, ETH data fetched, workflow added, git initialized, docs updated. Demo keys still pending user. |
+| 2026-12-29 | User approved BTC+ETH spot research, vol-targeted sizing (≤20% per asset / ≤30% total), and GitHub Actions daily paper automation. Rebuilt env, 38 tests passed, baseline reproduced, ETH data fetched, workflow added, git initialized, docs updated. DNS switched to 8.8.8.8 via NetworkManager (Bybit hosts resolved). First demo `--execute` with one-time user-approved `--allow-late` processed a hold (`signal=0`); fees 10/10 bps, demo balances 50,000 USDT / 1 BTC, no order placed; `paper_state/` initialized. |
