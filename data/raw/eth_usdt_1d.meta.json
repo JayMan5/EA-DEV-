@@ -1,0 +1,15 @@
+{
+  "source": "bybit_v5_public_kline",
+  "base_url": "https://api.bytick.com",
+  "symbol": "ETHUSDT",
+  "interval": "D",
+  "requested_start": "2021-07-05",
+  "requested_end": null,
+  "fetched_at_utc": "2026-12-29T20:56:41+00:00",
+  "rows": 2003,
+  "start": "2021-07-05",
+  "end": "2026-12-28",
+  "missing_utc_days": 0,
+  "path": "data/raw/eth_usdt_1d.csv",
+  "sha256": "bda988759eeaa1a28203ce47b584ba69cd089a840c0220f73dd1f40245c29b07"
+}

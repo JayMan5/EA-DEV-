@@ -1,0 +1,34 @@
+{
+  "source": "bybit_v5_public_instruments_info",
+  "base_url": "https://api.bytick.com",
+  "fetched_at_utc": "2026-12-29T20:56:42+00:00",
+  "symbol": "ETHUSDT",
+  "status": "Trading",
+  "base_coin": "ETH",
+  "quote_coin": "USDT",
+  "filters": {
+    "base_precision": "0.00001",
+    "quote_precision": "0.0000001",
+    "min_order_qty": "0.00001",
+    "max_order_qty": "2400",
+    "min_order_amt": "5",
+    "max_order_amt": "7000000",
+    "tick_size": "0.01"
+  },
+  "raw_filters": {
+    "lotSizeFilter": {
+      "basePrecision": "0.00001",
+      "quotePrecision": "0.0000001",
+      "minOrderQty": "0.00001",
+      "maxOrderQty": "2400",
+      "minOrderAmt": "5",
+      "maxOrderAmt": "7000000",
+      "maxLimitOrderQty": "2400",
+      "maxMarketOrderQty": "800",
+      "postOnlyMaxLimitOrderSize": "12000"
+    },
+    "priceFilter": {
+      "tickSize": "0.01"
+    }
+  }
+}

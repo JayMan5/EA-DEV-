@@ -1,0 +1,98 @@
+name: Halo paper daily
+
+on:
+  schedule:
+    - cron: "7 0 * * *" # 00:07 UTC daily, shortly after the closed daily candle
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Run mode (execute uses Bybit Demo Trading keys)"
+        type: choice
+        default: execute
+        options:
+          - execute
+          - dry_run
+
+permissions:
+  contents: write
+
+concurrency:
+  group: halo-paper-daily
+  cancel-in-progress: false
+
+jobs:
+  paper:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      BYBIT_DEMO_API_KEY: ${{ secrets.BYBIT_DEMO_API_KEY }}
+      BYBIT_DEMO_API_SECRET: ${{ secrets.BYBIT_DEMO_API_SECRET }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Halo
+        run: pip install --no-cache-dir -e .
+
+      - name: Restore paper state from paper-state branch
+        run: |
+          if git fetch --depth=1 origin paper-state 2>/dev/null; then
+            git checkout FETCH_HEAD -- paper_state || true
+            echo "Restored paper_state from origin/paper-state"
+          else
+            echo "No paper-state branch yet; first run will start a new paper allocation"
+          fi
+
+      - name: Run paper step
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.mode }}" = "dry_run" ]; then
+            halo paper-step --state-dir paper_state
+          else
+            halo paper-step --state-dir paper_state --execute --allow-late
+          fi
+          halo paper-status --state-dir paper_state | tee status.txt
+
+      - name: Persist paper state to paper-state branch
+        if: always()
+        run: |
+          if [ ! -d paper_state ]; then
+            echo "No paper_state directory; nothing to persist"
+            exit 0
+          fi
+          rm -rf /tmp/paper_state_backup
+          cp -R paper_state /tmp/paper_state_backup
+          git config user.name "halo-paper-bot"
+          git config user.email "halo-paper-bot@users.noreply.github.com"
+          if git fetch --depth=1 origin paper-state 2>/dev/null; then
+            git checkout -B paper-state FETCH_HEAD
+          else
+            git checkout -B paper-state
+          fi
+          rm -rf paper_state
+          cp -R /tmp/paper_state_backup paper_state
+          git add -f paper_state
+          if git diff --cached --quiet; then
+            echo "No paper state change to commit"
+          else
+            git commit -m "paper state $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            git push origin HEAD:paper-state
+          fi
+
+      - name: Notify Telegram (optional)
+        if: always() && env.TELEGRAM_BOT_TOKEN != '' && env.TELEGRAM_CHAT_ID != ''
+        continue-on-error: true
+        run: |
+          {
+            echo "Halo paper run: ${{ job.status }}"
+            echo "Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+            if [ -f status.txt ]; then head -c 3500 status.txt; fi
+          } > message.txt
+          curl -sS --fail -X POST \
+            "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
+            --data-urlencode "text@message.txt" > /dev/null
