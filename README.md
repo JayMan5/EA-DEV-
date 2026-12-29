@@ -71,12 +71,13 @@ Paper trading is **not** a promise of profit; backtests remain conditional and
 - **Sizing:** volatility-targeted sizing approved for new candidates
   pre-registered before testing, capped at **20% per asset / 30% total gross
   exposure**. The frozen SMA(50) baseline stays at 10% fixed sizing.
-- **Automation:** `.github/workflows/paper-daily.yml` runs `halo paper-step
-  --execute` daily at 00:07 UTC on GitHub Actions (manual dispatch also
-  available). Paper state is committed to the `paper-state` branch; demo keys
-  live only in repository Actions secrets. Optional Telegram alerts use
-  `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` secrets. A VPS cron is the fallback
-  if runner delays exceed the schedule window.
+- **Automation:** the active daily runner is a local PC cron at 00:07 UTC
+  (01:07 WAT) executing `~/.config/halo/run-paper-daily.sh` (runs `halo
+  paper-step --execute` from `paper_state/`, logs to `paper_state/daily.log`,
+  sends Telegram alerts). GitHub Actions (`.github/workflows/paper-daily.yml`)
+  is manual-dispatch only: US-hosted GitHub runners receive HTTP 403 from
+  Bybit, and the US VPS is blocked the same way. Cloud scheduling requires a
+  permitted-region runner; no VPN/proxy workaround.
 - No live/mainnet trading. `live_ready` remains `false`.
 
 ## Quick start

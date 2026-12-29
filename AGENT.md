@@ -24,7 +24,9 @@ Phase 3 research/automation opened by user approvals on 2026-12-29.**
   API (`https://api-demo.bybit.com`) on top of the frozen baseline.
 - On 2026-12-29 the user explicitly approved **BTC+ETH spot research**,
   **volatility-targeted sizing** for new pre-registered candidates (within the
-  caps in section 2), and a **daily GitHub Actions paper runner** (VPS fallback).
+  caps in section 2), and a daily paper runner. GitHub Actions was preferred
+  but US-hosted GitHub/VPS IPs are geo-blocked by Bybit (HTTP 403), so the
+  active runner is a **local PC cron at 00:07 UTC** (`~/.config/halo/run-paper-daily.sh`).
   The frozen SMA(50) BTCUSDT baseline and its 10% sizing do not change.
 - Private endpoints and order placement exist **only** in the demo-only paper
   path (`bybit_demo.py` + `paper.py`). There is **no live trading, no mainnet
@@ -116,13 +118,17 @@ Phase 3 research/automation opened by user approvals on 2026-12-29.**
   data host rules above still apply to candles and instrument filters.
 - Approved ETH data files: `data/raw/eth_usdt_1d.csv` (+ `.meta.json`) and
   `data/raw/ethusdt_instrument.json`. Keep BTC and ETH provenance separate.
-- Daily paper automation lives in `.github/workflows/paper-daily.yml`. GitHub
-  Actions secrets (`BYBIT_DEMO_API_KEY`, `BYBIT_DEMO_API_SECRET`, optional
-  `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`) are injected as environment
-  variables at runtime and never written to files. Paper state is persisted to
-  the `paper-state` branch; keep it out of `main`. The workflow uses
-  `--allow-late` so a delayed runner records `late_minutes` instead of silently
-  skipping a day. Never point the workflow at mainnet.
+- Active daily paper runner: local PC cron at 01:07 WAT (00:07 UTC) running
+  `~/.config/halo/run-paper-daily.sh`, which sources `~/.config/halo/demo.env`
+  (keys/Telegram token never in repo), runs `halo paper-step --state-dir
+  paper_state --execute`, logs to `paper_state/daily.log`, and sends a Telegram
+  status message. Paper state stays local in `paper_state/` (gitignored).
+- `.github/workflows/paper-daily.yml` is kept manual-dispatch only for testing.
+  US-hosted GitHub Actions runners get HTTP 403 from `api.bybit.com`
+  (`ip is from the usa`), so GitHub Actions cannot run Bybit calls; the US VPS
+  (`135.126.219.248`) is blocked the same way. Do not use VPN/proxy workarounds;
+  only relocate to a permitted-region runner if cloud scheduling is required.
+  Never point any workflow at mainnet.
 
 ## 5. Required workflow
 

@@ -21,10 +21,10 @@ to make progress look cleaner; add dated notes.
 | Phase 0 account-level checks | Partially complete | User confirmed Bybit access from Nigeria, Demo Trading access, conditional verdict, key policy, and tax/regulatory responsibility; **actual fee tier still pending** |
 | Phase 1 baseline implementation | Complete | SMA(50), next-open, long/flat, fees/slippage/stops |
 | Phase 1 validation and report | Complete | Full/train/holdout, cost stress, train-only sensitivity, gates |
-| Automated tests | Complete | **38 passed** with `.venv/bin/pytest -q` on 2026-12-29 (venv symlinked to `/tmp/opencode/halo-venv` because the root filesystem has ~38M free) |
+| Automated tests | Complete | **38 passed** with `.venv/bin/pytest -q` on 2026-12-29 (local `.venv` rebuilt on disk; 38 passed on VPS Python 3.12 too) |
 | Git baseline | Complete | `main` initialized; baseline commit + tag before Phase 3 work |
 | ETH data (approved 2026-12-29) | Complete | `eth_usdt_1d.csv`: 2,003 bars 2021-07-05 → 2026-12-28, 0 missing days; filters `minOrderAmt=5`, `minOrderQty=0.00001`, `basePrecision=0.00001`, `tickSize=0.01` |
-| Daily paper automation | Implemented; untested on GitHub | `.github/workflows/paper-daily.yml`, 00:07 UTC cron, state on `paper-state` branch, optional Telegram; needs private GitHub repo + secrets |
+| Daily paper automation | Active on local PC cron | `~/.config/halo/run-paper-daily.sh` at 01:07 WAT / 00:07 UTC; Telegram alerts verified; GitHub Actions blocked by Bybit 403 on US runners (manual dispatch only in `.github/workflows/paper-daily.yml`); US VPS also 403 |
 | Phase 2 paper-only broker | Implemented; verification pending | `paper.py` + `bybit_demo.py`, dry-run default, demo-only `--execute`, mock-tested; no real demo order yet |
 | Live trading | **Prohibited in current phase** | No live/mainnet private endpoints, real keys, or real orders in repo |
 
@@ -164,6 +164,13 @@ chosen statistical bar.
   fallback). Added `.github/workflows/paper-daily.yml`: 00:07 UTC schedule +
   manual dispatch, restores/commits `paper_state/` on `paper-state` branch,
   uses `--execute --allow-late`, optional Telegram status/failure alerts.
+- [x] Migrated runner attempts on 2026-12-29: pushed repo to private
+  `JayMan5/EA-DEV-` branch `halo-paper` (default branch), verified Telegram
+  alerts. GitHub Actions dry run failed with HTTP 403 from `api.bybit.com`
+  (US runner geo-block); US VPS `135.126.219.248` failed the same way on
+  `api-demo.bybit.com`. Removed the workflow schedule (`fd41800`) and kept
+  local PC cron as active runner (`~/.config/halo/run-paper-daily.sh`,
+  01:07 WAT = 00:07 UTC, logs `paper_state/daily.log`, Telegram alerts).
 - [x] Rebuilt test environment on 2026-12-29; `38 passed`; `halo research`
   reproduced the Phase 1 numbers unchanged (only `generated_at_utc`/`files`
   metadata differ); dry-run `paper-step` works.
@@ -313,4 +320,4 @@ Current test result: **38 passed**.
 | 2026-12-23 | Ran pre-paper public checks: re-fetched `BTCUSDT` filters via `api.bytick.com` (unchanged), recorded Bybit docs for demo API and authenticated fee-rate endpoint, documented sandbox reachability gaps, expanded Phase 0 checklist, added checklist test, and regenerated reports at 2026-12-23T00:45:07+00:00 UTC. Account-level checks remain pending user. |
 | 2026-12-23 | User confirmed Bybit access from Nigeria, Demo Trading access, conditional paper-only verdict, key policy, and tax/regulatory responsibility; actual fee tier remains unverified. Implemented Phase 2 paper-only engine (`paper.py`, `bybit_demo.py`), CLI `paper-step`/`paper-status`, mocked tests, `pybit>=5.18` dependency, and updated docs/checklist. First real demo execution/verification remains pending user. |
 | 2026-12-23 | Reviewed external build spec `bybit-trading-bot-spec(1).md`; added `STOP` kill-switch handling and no-blind-resubmit guard for ambiguous submit timeouts, recorded Non-VIP 10/10 bps fee context, updated docs/checklist, and regenerated reports. Automated tests: 38 passed. |
-| 2026-12-29 | User approved BTC+ETH spot research, vol-targeted sizing (≤20% per asset / ≤30% total), and GitHub Actions daily paper automation. Rebuilt env, 38 tests passed, baseline reproduced, ETH data fetched, workflow added, git initialized, docs updated. DNS switched to 8.8.8.8 via NetworkManager (Bybit hosts resolved). First demo `--execute` with one-time user-approved `--allow-late` processed a hold (`signal=0`); fees 10/10 bps, demo balances 50,000 USDT / 1 BTC, no order placed; `paper_state/` initialized. |
+| 2026-12-29 | User approved BTC+ETH spot research, vol-targeted sizing (≤20% per asset / ≤30% total), and GitHub Actions daily paper automation. Later: GitHub Actions and US VPS both geo-blocked by Bybit (403), so local PC cron is active runner; repo pushed to private JayMan5/EA-DEV- `halo-paper`; Telegram alerts verified; workflow schedule disabled. Rebuilt env, 38 tests passed, baseline reproduced, ETH data fetched, workflow added, git initialized, docs updated. DNS switched to 8.8.8.8 via NetworkManager (Bybit hosts resolved). First demo `--execute` with one-time user-approved `--allow-late` processed a hold (`signal=0`); fees 10/10 bps, demo balances 50,000 USDT / 1 BTC, no order placed; `paper_state/` initialized. |
