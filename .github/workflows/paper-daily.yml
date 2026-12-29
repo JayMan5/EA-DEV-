@@ -1,8 +1,8 @@
 name: Halo paper daily
 
 on:
-  schedule:
-    - cron: "7 0 * * *" # 00:07 UTC daily, shortly after the closed daily candle
+  # Daily scheduling was moved off GitHub Actions to the runner host.
+  # This workflow is kept for manual dry-run/execute testing only.
   workflow_dispatch:
     inputs:
       mode:
