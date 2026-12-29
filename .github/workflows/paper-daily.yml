@@ -51,11 +51,17 @@ jobs:
       - name: Run paper step
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.mode }}" = "dry_run" ]; then
-            halo paper-step --state-dir paper_state
+            # Manual dry run may be started outside the 00:00-01:00 UTC window and
+            # does not write state or place orders.
+            halo paper-step --state-dir paper_state --allow-late
           else
             halo paper-step --state-dir paper_state --execute --allow-late
           fi
-          halo paper-status --state-dir paper_state | tee status.txt
+          if [ -f paper_state/state.json ]; then
+            halo paper-status --state-dir paper_state | tee status.txt
+          else
+            echo "No paper state yet (dry run writes none)." | tee status.txt
+          fi
 
       - name: Persist paper state to paper-state branch
         if: always()
